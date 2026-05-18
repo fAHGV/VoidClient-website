@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoidClient — Премиальная Утилита Нового Поколения</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #030305;
+            overflow-x: hidden;
+        }
+
+        /* Кинетический плавный скролл-ревил */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Плавное проявление для фоновых объектов */
+        .glow-pulse {
+            animation: glow-animation 12s infinite alternate ease-in-out;
+        }
+        @keyframes glow-animation {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.3; }
+            50% { transform: scale(1.15) translate(3%, 5%); opacity: 0.5; }
+            100% { transform: scale(0.9) translate(-5%, -2%); opacity: 0.2; }
+        }
+
+        /* Кастомный macOS скроллбар */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030305;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #14151f;
+            border: 2px solid #030305;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
+        }
+
+        /* Тончайшие матовые границы "жидкого стекла" */
+        .glass-panel {
+            background: rgba(12, 13, 18, 0.45);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.02),
+                0 20px 45px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Упругие переходы (Spring Physics) */
+        .spring-transition {
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Текстовые градиентные переливы */
+        .text-gradient {
+            background-size: 200% auto;
+            animation: text-flow 6s infinite linear;
+        }
+        @keyframes text-flow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Пакетный логгер */
+        .terminal-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .terminal-scroll::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.2);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-300">
+
+    <!-- Шапка / Навигационный модуль -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-[#030305]/40 backdrop-blur-xl border-b border-white/[0.02] transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer hover:scale-[1.01] transition-transform">
+                <div class="relative w-11 h-11 bg-gradient-to-br from-[#121c1a] to-[#10b981] rounded-2xl flex items-center justify-center rotate-3 shadow-lg shadow-emerald-950/20">
+                    <span class="font-black text-2xl -rotate-3 text-white">V</span>
+                    <div class="absolute inset-0 bg-white/5 rounded-2xl"></div>
+                </div>
+                <div>
+                    <span class="font-black text-xl tracking-tight text-white block">Void<span class="text-emerald-400">Client</span></span>
+                    <span class="block text-[9px] text-white/30 font-bold uppercase tracking-widest -mt-1.5">Tahoe Architecture</span>
+                </div>
+            </div>
+            
+            <nav class="hidden lg:flex items-center gap-9 text-sm font-semibold text-white/50">
+                <a href="#about" class="hover:text-emerald-400 hover:scale-105 transition-all">О нас</a>
+                <a href="#features" class="hover:text-emerald-400 hover:scale-105 transition-all">Функции</a>
+                <a href="#gui-simulator" class="hover:text-emerald-400 hover:scale-105 transition-all">Эмулятор GUI</a>
+                <a href="#shader-sandbox" class="hover:text-emerald-400 hover:scale-105 transition-all">Сэндбокс Шейдера</a>
+                <a href="#faq" class="hover:text-emerald-400 hover:scale-105 transition-all">Вопросы</a>
+                <a href="#team" class="hover:text-emerald-400 hover:scale-105 transition-all">Команда</a>
+            </nav>
+
+            <div class="flex items-center gap-4">
+                <a href="#download" class="px-5 py-2.5 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all rounded-2xl text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Установить
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Главный Экран (Hero Block) -->
+    <section class="relative min-h-screen flex items-center justify-center pt-24 overflow-hidden">
+        <!-- Анимированные неоновые сферы на фоне -->
+        <div class="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-emerald-500/[0.04] rounded-full filter blur-[130px] pointer-events-none glow-pulse"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-teal-500/[0.04] rounded-full filter blur-[140px] pointer-events-none glow-pulse" style="animation-delay: 3s;"></div>
+
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-16 items-center z-10 py-12 w-full">
+            <div class="lg:col-span-7 space-y-8 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-[10px] text-emerald-400 font-extrabold uppercase tracking-wider">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 animate-pulse"></i>
+                    Новое поколение софтов для Fabric 1.21.4
+                </div>
+                
+                <h1 class="text-6xl md:text-8xl font-black italic uppercase tracking-tighter leading-[0.9] text-white">
+                    БЕЗУПРЕЧНЫЙ<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-500 text-gradient font-black">VOIDCLIENT</span>
+                </h1>
+                
+                <p class="text-zinc-400 text-lg md:text-xl max-w-2xl mx-auto lg:mx-0 font-light leading-relaxed">
+                    Премиальный чит-клиент нового поколения. Эстетика <span class="text-emerald-400 font-semibold">Liquid Glass</span>, упругая физика интерфейсов Apple Tahoe и безупречный обход античитов ReallyWorld & FunTime.
+                </p>
+
+                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-5 pt-4">
+                    <a href="#download" class="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-black font-black rounded-2xl hover:scale-105 transition-transform shadow-lg shadow-emerald-500/20 flex items-center gap-2">
+                        Получить Клиент <i data-lucide="download" class="w-5 h-5"></i>
+                    </a>
+                    <a href="#gui-simulator" class="px-8 py-4 bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors font-bold rounded-2xl flex items-center gap-2">
+                        Интерфейс <i data-lucide="layout-template" class="w-5 h-5"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Правая сторона: Интерактивный виджет Dynamic Island и пакетный инжектор -->
+            <div class="lg:col-span-5 flex justify-center">
+                <div class="w-full max-w-[390px] p-8 glass-panel rounded-[38px] space-y-7 relative overflow-hidden">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span class="text-[10px] text-zinc-500 font-extrabold uppercase tracking-widest">Tahoe Notification Engine</span>
+                        </div>
+                        <i data-lucide="activity" class="w-4.5 h-4.5 text-emerald-400"></i>
+                    </div>
+
+                    <!-- Интерактивная плашка Dynamic Island (Кликни на нее!) -->
+                    <div id="hero-island" onclick="triggerIslandPop()" class="p-4 bg-black/60 border border-white/5 rounded-2xl flex items-center justify-between transition-all duration-300 cursor-pointer hover:border-emerald-500/40 group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform">
+                                <i data-lucide="shield-check" id="island-icon" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-black text-white" id="island-title">AntiCheat Bypass</h4>
+                                <p class="text-[10px] text-emerald-400 font-medium" id="island-desc">Matrix & Grim fully spoofed</p>
+                            </div>
+                        </div>
+                        <span class="text-[9px] text-zinc-600 font-mono" id="island-time">только что</span>
+                    </div>
+
+                    <!-- Мониторинг отправки пакетов C2S/S2C в Майнкрафте -->
+                    <div class="space-y-3 bg-black/40 p-4 rounded-2xl border border-white/[0.02]">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] text-zinc-500 font-bold uppercase tracking-wider block">Поток пакетов (Live Packet Flow)</span>
+                            <span class="text-[9px] text-emerald-500/80 font-mono" id="ping-text">PING: 14ms</span>
+                        </div>
+                        <div class="h-24 font-mono text-[9px] text-emerald-400/80 overflow-y-auto space-y-1.5 terminal-scroll" id="packet-flow">
+                            <!-- Заполняется динамически скриптом -->
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-3 bg-white/[0.02] border border-white/5 rounded-2xl">
+                        <span class="text-xs font-bold text-zinc-400">Сглаживание шрифтов SSAO</span>
+                        <div class="w-9 h-5 bg-emerald-500/20 border border-emerald-500/40 rounded-full flex items-center px-1">
+                            <div class="w-3 h-3 bg-emerald-400 rounded-full shadow-[0_0_8px_#10b981] ml-auto"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- О нас (About Us) -->
+    <section id="about" class="py-32 relative bg-black/20 border-t border-white/[0.02]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+                
+                <!-- Левая сторона: Описание философии и идеи -->
+                <div class="lg:col-span-6 space-y-8 reveal">
+                    <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3.5 py-1.5 rounded-full font-bold uppercase tracking-wider">Наша миссия</span>
+                    <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-white leading-tight">
+                        ПОЛНОЕ ПЕРЕОСМЫСЛЕНИЕ<br>
+                        ЭСТЕТИКИ <span class="text-emerald-400">ГЕЙМИНГА</span>
+                    </h2>
+                    <p class="text-zinc-400 font-light leading-relaxed text-base md:text-lg">
+                        Утилиты для Minecraft долгое время выглядели ужасно — серые коробки, резкие переходы и постоянные фризы интерфейса. Мы переписали правила с нуля.
+                    </p>
+                    <p class="text-zinc-400 font-light leading-relaxed">
+                        Изучив концепты macOS Tahoe 2026 года, мы интегрировали упругие алгоритмы амортизации затухающих колебаний Apple и разработали продвинутый шейдерный материал **Liquid Glass**. Каждый клик по элементам ClickGUI создаёт мягкое преломление фоновой картинки, а пакетный инжектор работает плавно, не роняя твой FPS.
+                    </p>
+
+                    <!-- Статистика проекта -->
+                    <div class="grid grid-cols-3 gap-6 pt-6 border-t border-white/[0.05]">
+                        <div class="space-y-1">
+                            <span class="block text-3xl font-black text-white">0 ms</span>
+                            <span class="block text-xs text-zinc-500 font-medium">Рендер-лаг GPU</span>
+                        </div>
+                        <div class="space-y-1">
+                            <span class="block text-3xl font-black text-emerald-400">99.9%</span>
+                            <span class="block text-xs text-zinc-500 font-medium">Обход Matrix & Grim</span>
+                        </div>
+                        <div class="space-y-1">
+                            <span class="block text-3xl font-black text-white">40+</span>
+                            <span class="block text-xs text-zinc-500 font-medium">Премиум-функций</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Правая сторона: Карточка внутренней структуры -->
+                <div class="lg:col-span-6 flex justify-center reveal">
+                    <div class="w-full max-w-[490px] p-8 glass-panel rounded-[36px] relative overflow-hidden">
+                        <!-- Световой акцент -->
+                        <div class="absolute -top-16 -right-16 w-48 h-48 bg-emerald-500/10 rounded-full filter blur-[60px]"></div>
+
+                        <div class="space-y-6">
+                            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                                <i data-lucide="cpu" class="text-emerald-400"></i> Архитектура Tahoe Core
+                            </h3>
+                            <p class="text-sm text-zinc-400 font-light leading-relaxed">
+                                Весь графический движок построен на изолированных Vertex Array Objects (VAO). Это позволило навсегда забыть об утечках VRAM и багах, присущих старым Майнкрафт-читам.
+                            </p>
+
+                            <!-- Архитектурные элементы -->
+                            <div class="space-y-3.5">
+                                <div class="p-4 bg-white/[0.02] border border-white/[0.04] rounded-2xl space-y-2 hover:border-emerald-500/20 transition-all">
+                                    <div class="flex justify-between items-center text-xs">
+                                        <span class="font-bold text-white">Суперсэмплинг шрифтов SSAO 2.0</span>
+                                        <span class="text-[10px] text-emerald-400 font-mono">Pixel-Snapped</span>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                                        <div class="w-full h-full bg-emerald-400 rounded-full"></div>
+                                    </div>
+                                </div>
+
+                                <div class="p-4 bg-white/[0.02] border border-white/[0.04] rounded-2xl space-y-2 hover:border-emerald-500/20 transition-all">
+                                    <div class="flex justify-between items-center text-xs">
+                                        <span class="font-bold text-white">Шейдер Liquid Glass (13-Tap Blur)</span>
+                                        <span class="text-[10px] text-emerald-400 font-mono">Optimized GLSL</span>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                                        <div class="w-[95%] h-full bg-emerald-400 rounded-full"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Список Функций (Features) -->
+    <section id="features" class="py-32 relative bg-[#040508]/50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center space-y-4 mb-24 reveal">
+                <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3.5 py-1.5 rounded-full font-bold uppercase tracking-wider">Высокотехнологичный арсенал</span>
+                <h2 class="text-4xl md:text-6xl font-black uppercase tracking-tight text-white">ВООРУЖЕН ДО <span class="text-emerald-400">ЗУБОВ</span></h2>
+                <p class="text-zinc-400 max-w-2xl mx-auto font-light leading-relaxed">Каждая функция тщательно оптимизирована для безупречной защиты от обнаружений на любых анархических серверах.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Карта 1: NoFall -->
+                <div class="p-8 bg-white/[0.01] border border-white/[0.03] rounded-[28px] hover:border-emerald-500/20 transition-all group relative overflow-hidden reveal">
+                    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+                    <div class="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-400 mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="shield-alert"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Nero NoFall</h3>
+                    <p class="text-zinc-400 text-sm font-light leading-relaxed">
+                        Продвинутый обход урона от падения. Динамически рассчитывает расстояние до первого твердого блока и посылает фальшивый пакет приземления за миллисекунды до столкновения.
+                    </p>
+                </div>
+
+                <!-- Карта 2: Velocity -->
+                <div class="p-8 bg-white/[0.01] border border-white/[0.03] rounded-[28px] hover:border-emerald-500/20 transition-all group relative overflow-hidden reveal">
+                    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+                    <div class="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-400 mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="zap"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Grim Velocity</h3>
+                    <p class="text-zinc-400 text-sm font-light leading-relaxed">
+                        Уникальный обход отдачи (Anti-Knockback). Уменьшает горизонтальное и вертикальное отбрасывание до абсолютного нуля без отправки подозрительных пакетов.
+                    </p>
+                </div>
+
+                <!-- Карта 3: ESP Focus -->
+                <div class="p-8 bg-white/[0.01] border border-white/[0.03] rounded-[28px] hover:border-emerald-500/20 transition-all group relative overflow-hidden reveal">
+                    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+                    <div class="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-400 mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="eye"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Focus Brackets ESP</h3>
+                    <p class="text-zinc-400 text-sm font-light leading-relaxed">
+                        Никаких грубых ванильных 3D коробок. Тончайшие скобки фокусировки в стиле видоискателя камеры iOS, снабженные тенями для 100% читаемости на любом текстурном фоне.
+                    </p>
+                </div>
+
+                <!-- Карта 4: Silent Aimbot -->
+                <div class="p-8 bg-white/[0.01] border border-white/[0.03] rounded-[28px] hover:border-emerald-500/20 transition-all group relative overflow-hidden reveal">
+                    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+                    <div class="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-400 mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="target"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Silent Aimbot</h3>
+                    <p class="text-zinc-400 text-sm font-light leading-relaxed">
+                        Легитная и плавная интерполяция направления взгляда с настраиваемым фактором человеческого джиттера и беспалевным перенаправлением пакетов движения прямо на сервер.
+                    </p>
+                </div>
+
+                <!-- Карта 5: PotionHUD -->
+                <div class="p-8 bg-white/[0.01] border border-white/[0.03] rounded-[28px] hover:border-emerald-500/20 transition-all group relative overflow-hidden reveal">
+                    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+                    <div class="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-400 mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="sparkles"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">iOS PotionHUD</h3>
+                    <p class="text-zinc-400 text-sm font-light leading-relaxed">
+                        Полностью переработанный виджет активных эффектов. Матовые капсулы с тонкими линиями обратного отсчета времени действия эффектов в стиле виджетов Apple.
+                    </p>
+                </div>
+
+                <!-- Карта 6: AutoTotem -->
+                <div class="p-8 bg-white/[0.01] border border-white/[0.03] rounded-[28px] hover:border-emerald-500/20 transition-all group relative overflow-hidden reveal">
+                    <div class="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+                    <div class="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-400 mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="heart"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">AutoTotem & Swap</h3>
+                    <p class="text-zinc-400 text-sm font-light leading-relaxed">
+                        Интеллектуальный авто-тотем. Анализирует здоровье игрока с учетом эффекта поглощения (Absorption) и мгновенно свапает тотем в левую руку без спама инвентаря.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Интерактивный эмулятор ClickGUI -->
+    <section id="gui-simulator" class="py-32 bg-black/40 border-y border-white/[0.02] relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center space-y-4 mb-20 reveal">
+                <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3.5 py-1.5 rounded-full font-bold uppercase tracking-wider">Интерактивный тест-драйв</span>
+                <h2 class="text-4xl md:text-6xl font-black uppercase tracking-tight text-white">ЭМУЛЯТОР <span class="text-emerald-400">CLICKGUI</span></h2>
+                <p class="text-zinc-400 max-w-2xl mx-auto font-light leading-relaxed">Попробуй наш игровой интерфейс прямо сейчас. Выбирай вкладки, включай модули и крути настройки!</p>
+            </div>
+
+            <!-- ClickGUI Контейнер -->
+            <div class="w-full max-w-[920px] h-[580px] bg-[#07080b] rounded-[34px] border border-white/[0.04] shadow-2xl flex overflow-hidden mx-auto reveal relative">
+                
+                <!-- Боковая панель (Категории) -->
+                <div class="w-[250px] bg-black/30 flex flex-col p-6 border-r border-white/[0.03]">
+                    <div class="flex items-center gap-4 mb-10 px-2">
+                        <div class="relative w-11 h-11 bg-gradient-to-br from-[#121c1a] to-[#10b981] rounded-2xl flex items-center justify-center rotate-3 shadow-lg shadow-emerald-950/20">
+                            <span class="font-black text-2xl -rotate-3 text-white">V</span>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-base tracking-tight text-white">Void<span class="text-emerald-400">Client</span></h1>
+                            <span class="text-[9px] text-white/30 font-bold uppercase tracking-widest block -mt-1.5">Tahoe GUI v1.0</span>
+                        </div>
+                    </div>
+
+                    <!-- Вкладки категорий -->
+                    <nav class="space-y-1.5 flex-1" id="gui-tabs">
+                        <!-- Динамические вкладки через JS -->
+                    </nav>
+
+                    <!-- Статус игрока -->
+                    <div class="pt-4 border-t border-white/[0.03] flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 font-bold text-sm">P</div>
+                        <div class="overflow-hidden">
+                            <span class="block text-xs font-bold text-white truncate">Player598</span>
+                            <span class="block text-[9px] text-zinc-500 uppercase font-bold tracking-wider">Лицензия #985</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Правая панель (Сетка модулей и их настройки) -->
+                <div class="flex-1 p-8 overflow-y-auto flex flex-col">
+                    <div class="flex justify-between items-center mb-8 pb-4 border-b border-white/[0.02]">
+                        <h2 id="gui-tab-title" class="text-3xl font-black italic uppercase tracking-tighter text-white/90">Combat</h2>
+                        <div class="px-4 py-2 bg-white/5 rounded-2xl border border-white/10 text-[11px] text-white/40 flex items-center gap-2">
+                            <i data-lucide="search" class="w-3.5 h-3.5"></i> Поиск модулей...
+                        </div>
+                    </div>
+                    
+                    <!-- Сетка модулей -->
+                    <div id="gui-modules-container" class="grid grid-cols-2 gap-5 flex-1 overflow-y-auto pr-1">
+                        <!-- Динамический рендеринг через JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Сэндбокс Шейдера (WebGL Realtime Shader Sandbox) -->
+    <section id="shader-sandbox" class="py-32 relative overflow-hidden bg-gradient-to-b from-transparent to-[#040508]/40">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center space-y-4 mb-20 reveal">
+                <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3.5 py-1.5 rounded-full font-bold uppercase tracking-wider font-mono">GLSL compiler: LiquidGlass.fsh</span>
+                <h2 class="text-4xl md:text-6xl font-black uppercase tracking-tight text-white">СЭНДБОКС ЖИДКОГО СТЕКЛА</h2>
+                <p class="text-zinc-400 max-w-2xl mx-auto font-light leading-relaxed">Настоящий WebGL-шейдер жидкого стекла компилируется прямо сейчас на твоей видеокарте. Настрой преломления и размытие под свой вкус!</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+                <!-- Слева: Холст WebGL -->
+                <div class="lg:col-span-7 flex justify-center relative reveal">
+                    <div class="w-full aspect-[4/3] max-w-[620px] bg-black rounded-[38px] overflow-hidden border border-white/[0.04] shadow-2xl relative">
+                        <canvas id="glcanvas" class="w-full h-full block"></canvas>
+                        
+                        <!-- Статус-бар WebGL -->
+                        <div class="absolute inset-x-6 bottom-6 p-4 bg-black/60 border border-white/[0.04] rounded-2xl backdrop-blur-md flex justify-between items-center">
+                            <div>
+                                <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                    Liquid Glass Shader Active
+                                </h4>
+                                <p class="text-[10px] text-zinc-400">SSAA 2.0x Enabled • Chromatic Aberration</p>
+                            </div>
+                            <span class="text-xs text-emerald-400 font-mono font-bold bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full" id="fps-counter">60 FPS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Справа: Ползунки управления шейдером -->
+                <div class="lg:col-span-5 space-y-7 bg-white/[0.01] border border-white/[0.03] p-8 rounded-[36px] backdrop-blur-md reveal">
+                    <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                        <i data-lucide="sliders-horizontal" class="text-emerald-400"></i> Тюнинг шейдера
+                    </h3>
+                    
+                    <div class="space-y-5">
+                        <!-- Distortion -->
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-2">
+                                <span class="text-zinc-400">Сила искажения (Refraction)</span>
+                                <span class="text-emerald-400" id="val-distortion">0.004</span>
+                            </div>
+                            <input type="range" id="slider-distortion" min="0" max="0.02" step="0.001" value="0.004" class="w-full accent-emerald-500 bg-zinc-800 rounded-lg appearance-none h-1.5 cursor-pointer">
+                        </div>
+
+                        <!-- Density -->
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-2">
+                                <span class="text-zinc-400">Плотность волн преломления</span>
+                                <span class="text-emerald-400" id="val-density">25.0</span>
+                            </div>
+                            <input type="range" id="slider-density" min="5" max="60" step="1" value="25" class="w-full accent-emerald-500 bg-zinc-800 rounded-lg appearance-none h-1.5 cursor-pointer">
+                        </div>
+
+                        <!-- Blur Radius -->
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-2">
+                                <span class="text-zinc-400">Радиус размытия Гаусса</span>
+                                <span class="text-emerald-400" id="val-blur">4.0</span>
+                            </div>
+                            <input type="range" id="slider-blur" min="0" max="15" step="0.5" value="4.0" class="w-full accent-emerald-500 bg-zinc-800 rounded-lg appearance-none h-1.5 cursor-pointer">
+                        </div>
+
+                        <!-- Chromatic Aberration -->
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-2">
+                                <span class="text-zinc-400">Хроматический сдвиг (RGB Shift)</span>
+                                <span class="text-emerald-400" id="val-aberration">0.0020</span>
+                            </div>
+                            <input type="range" id="slider-aberration" min="0" max="0.01" step="0.0005" value="0.002" class="w-full accent-emerald-500 bg-zinc-800 rounded-lg appearance-none h-1.5 cursor-pointer">
+                        </div>
+
+                        <!-- Speed -->
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-2">
+                                <span class="text-zinc-400">Скорость времени (Time Speed)</span>
+                                <span class="text-emerald-400" id="val-speed">1.8</span>
+                            </div>
+                            <input type="range" id="slider-speed" min="0" max="5" step="0.1" value="1.8" class="w-full accent-emerald-500 bg-zinc-800 rounded-lg appearance-none h-1.5 cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ (Часто задаваемые вопросы) -->
+    <section id="faq" class="py-32 relative border-t border-white/[0.02]">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="text-center space-y-4 mb-20 reveal">
+                <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3.5 py-1.5 rounded-full font-bold uppercase tracking-wider">Ответы на вопросы</span>
+                <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-white">ОСТАЛИСЬ <span class="text-emerald-400">ВОПРОСЫ?</span></h2>
+                <p class="text-zinc-400 font-light leading-relaxed">Мы собрали самые популярные вопросы и ответы о работе VoidClient на одном удобном дашборде.</p>
+            </div>
+
+            <div class="space-y-4 reveal">
+                <!-- FAQ Item 1 -->
+                <div class="bg-white/[0.01] border border-white/[0.04] rounded-2xl overflow-hidden transition-all duration-300">
+                    <button onclick="toggleFaq(1)" class="w-full p-6 text-left flex justify-between items-center hover:bg-white/[0.02] transition-colors">
+                        <span class="font-bold text-white text-base">Безопасно ли использовать VoidClient на лицензии?</span>
+                        <i data-lucide="chevron-down" id="faq-icon-1" class="w-5 h-5 text-emerald-400 transition-transform duration-300"></i>
+                    </button>
+                    <div id="faq-ans-1" class="max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                        <div class="p-6 pt-0 text-sm text-zinc-400 font-light leading-relaxed border-t border-white/[0.02]">
+                            Да, VoidClient полностью безопасен. Мы не отправляем ваши персональные данные, утилита работает локально. Клиент содержит исключительно оптимизированные обходы, которые оберегают вас от банов на серверах.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 2 -->
+                <div class="bg-white/[0.01] border border-white/[0.04] rounded-2xl overflow-hidden transition-all duration-300">
+                    <button onclick="toggleFaq(2)" class="w-full p-6 text-left flex justify-between items-center hover:bg-white/[0.02] transition-colors">
+                        <span class="font-bold text-white text-base">Какая версия Fabric поддерживается?</span>
+                        <i data-lucide="chevron-down" id="faq-icon-2" class="w-5 h-5 text-emerald-400 transition-transform duration-300"></i>
+                    </button>
+                    <div id="faq-ans-2" class="max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                        <div class="p-6 pt-0 text-sm text-zinc-400 font-light leading-relaxed border-t border-white/[0.02]">
+                            VoidClient разработан специально под новейший Fabric Loader для Minecraft версии <b>1.21.4</b>. Для корректной работы требуются установленные Fabric API последних версий.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 3 -->
+                <div class="bg-white/[0.01] border border-white/[0.04] rounded-2xl overflow-hidden transition-all duration-300">
+                    <button onclick="toggleFaq(3)" class="w-full p-6 text-left flex justify-between items-center hover:bg-white/[0.02] transition-colors">
+                        <span class="font-bold text-white text-base">Как открыть меню настроек (ClickGUI) в игре?</span>
+                        <i data-lucide="chevron-down" id="faq-icon-3" class="w-5 h-5 text-emerald-400 transition-transform duration-300"></i>
+                    </button>
+                    <div id="faq-ans-3" class="max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                        <div class="p-6 pt-0 text-sm text-zinc-400 font-light leading-relaxed border-t border-white/[0.02]">
+                            По умолчанию игровое ClickGUI открывается нажатием клавиши <b>Right Shift</b> (Правый Шифт). Также вы можете ввести в чат команду <code class="text-emerald-400 font-mono">.guiopen</code> для принудительного открытия меню.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Команда (Our Team) -->
+    <section id="team" class="py-32 relative bg-black/10 border-t border-white/[0.02]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center space-y-4 mb-24 reveal">
+                <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3.5 py-1.5 rounded-full font-bold uppercase tracking-wider">Создатели проекта</span>
+                <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-white">НАША <span class="text-emerald-400">КОМАНДА</span></h2>
+                <p class="text-zinc-400 max-w-2xl mx-auto font-light leading-relaxed">Люди, которые сделали VoidClient лучшим продуктом на рынке.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Разработчик 1: Nestor -->
+                <div class="p-8 bg-white/[0.01] border border-white/[0.04] rounded-[28px] text-center space-y-6 relative overflow-hidden group hover:border-emerald-500/20 transition-all reveal">
+                    <div class="w-20 h-20 bg-gradient-to-br from-[#121c1a] to-[#10b981] rounded-2xl flex items-center justify-center text-white font-black text-3xl mx-auto rotate-6 group-hover:rotate-12 transition-transform">
+                        N
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Nestor</h3>
+                        <span class="text-xs text-emerald-400 font-bold uppercase tracking-widest block mt-1">Lead Developer / Founder</span>
+                    </div>
+                    <p class="text-zinc-400 text-sm font-light leading-relaxed">
+                        Архитектор ядра софта. Написал пружинную физику Tahoe, GLSL-конвейер жидкого стекла и ультимативные обходы античитов на пакетах.
+                    </p>
+                </div>
+
+                <!-- Разработчик 2: Sergey -->
+                <div class="p-8 bg-white/[0.01] border border-white/[0.04] rounded-[28px] text-center space-y-6 relative overflow-hidden group hover:border-emerald-500/20 transition-all reveal">
+                    <div class="w-20 h-20 bg-gradient-to-br from-[#1c1d12] to-[#b9a510] rounded-2xl flex items-center justify-center text-white font-black text-3xl mx-auto rotate-6 group-hover:rotate-12 transition-transform">
+                        S
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Sergey</h3>
+                        <span class="text-xs text-emerald-400 font-bold uppercase tracking-widest block mt-1">Lead UI/UX Designer</span>
+                    </div>
+                    <p class="text-zinc-400 text-sm font-light leading-relaxed">
+                        Спроектировал дизайн-систему Tahoe, макеты в Figma и идеальный Glassmorphism-интерфейс, который заставляет модули выглядеть прекрасно.
+                    </p>
+                </div>
+
+                <!-- Разработчик 3: Alex -->
+                <div class="p-8 bg-white/[0.01] border border-white/[0.04] rounded-[28px] text-center space-y-6 relative overflow-hidden group hover:border-emerald-500/20 transition-all reveal">
+                    <div class="w-20 h-20 bg-gradient-to-br from-[#121a1c] to-[#1083b9] rounded-2xl flex items-center justify-center text-white font-black text-3xl mx-auto rotate-6 group-hover:rotate-12 transition-transform">
+                        A
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Alex</h3>
+                        <span class="text-xs text-emerald-400 font-bold uppercase tracking-widest block mt-1">Anti-Cheat Analyst</span>
+                    </div>
+                    <p class="text-zinc-400 text-sm font-light leading-relaxed">
+                        Анализирует пакетную защиту серверов ReallyWorld и FunTime. Разрабатывает новые лазейки и уязвимости для мгновенных обходов.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Загрузка / Call to Action -->
+    <section id="download" class="py-32 relative overflow-hidden">
+        <div class="absolute inset-0 bg-emerald-500/[0.01] rounded-full filter blur-[150px] pointer-events-none scale-150 animate-pulse"></div>
+
+        <div class="max-w-4xl mx-auto px-6 text-center space-y-10 z-10 relative reveal">
+            <h2 class="text-5xl md:text-7xl font-black uppercase tracking-tight text-white leading-none">
+                ГОТОВЫ НАЧАТЬ<br>
+                СВОЮ <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300 text-gradient font-black">ДОМИНАЦИЮ?</span>
+            </h2>
+            <p class="text-zinc-400 text-lg md:text-xl font-light max-w-2xl mx-auto leading-relaxed">
+                Скачайте VoidClient прямо сейчас. Автообновления в лаунчере позволят всегда иметь свежий обход без ручной переустановки.
+            </p>
+
+            <div class="p-8 bg-[#07080b]/80 border border-white/[0.04] rounded-[32px] max-w-xl mx-auto space-y-6 backdrop-blur-md">
+                <div class="flex items-center justify-between text-left border-b border-white/[0.05] pb-4">
+                    <div>
+                        <span class="text-xs text-zinc-500 font-bold uppercase tracking-widest block">Последняя сборка</span>
+                        <span class="text-base font-black text-white">VoidClient-1.0.0.jar</span>
+                    </div>
+                    <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1.5 rounded-full font-bold uppercase tracking-wider">Fabric 1.21.4</span>
+                </div>
+
+                <!-- Интерактивная кнопка скачивания -->
+                <button onclick="simulateDownload()" id="download-btn" class="w-full py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-black font-black text-lg rounded-2xl hover:scale-[1.01] transition-transform shadow-lg shadow-emerald-500/10 flex items-center justify-center gap-3">
+                    <i data-lucide="download" class="w-5 h-5"></i> Скачать Сборку (JAR)
+                </button>
+
+                <!-- Индикатор загрузки (изначально скрыт) -->
+                <div id="download-progress-container" class="hidden space-y-2 text-left">
+                    <div class="flex justify-between text-xs font-bold text-zinc-400">
+                        <span>Подготовка файлов...</span>
+                        <span id="download-percent">0%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                        <div id="download-progress-bar" class="w-0 h-full bg-emerald-400 rounded-full transition-all duration-300"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-center gap-6 text-xs text-zinc-500">
+                    <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> Проверено VirusTotal</span>
+                    <span class="flex items-center gap-1.5"><i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> 15,350+ установок</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer class="border-t border-white/[0.03] bg-black/60 py-16 relative">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-gradient-to-br from-[#121c1a] to-[#10b981] rounded-xl flex items-center justify-center text-white font-black text-sm">V</div>
+                <div>
+                    <span class="font-bold text-sm text-zinc-400 block">VoidClient © 2026</span>
+                    <span class="text-[9px] text-zinc-600 font-semibold block uppercase">С уважением от Nestor & Sergey</span>
+                </div>
+            </div>
+            <p class="text-xs text-zinc-600 font-light max-w-sm text-center md:text-right leading-relaxed">
+                Мы никак не связаны с Mojang AB. Наш клиент создан исключительно в исследовательских и развлекательных целях.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Скрипты: Логика UI, WebGL-Сэндбокса и Плавных Анимаций -->
+    <script>
+        // Инициализация иконок Lucide
+        lucide.createIcons();
+
+        // --- SCROLL REVEAL (Анимация при прокрутке) ---
+        const reveals = document.querySelectorAll('.reveal');
+        function checkReveal() {
+            const triggerBottom = window.innerHeight / 5 * 4;
+            reveals.forEach(reveal => {
+                const revealTop = reveal.getBoundingClientRect().top;
+                if (revealTop < triggerBottom) {
+                    reveal.classList.add('active');
+                }
+            });
+        }
+        window.addEventListener('scroll', checkReveal);
+        window.addEventListener('load', checkReveal);
+
+        // --- ИНТЕРАКТИВНЫЙ FAQ-АККОРДЕОН ---
+        function toggleFaq(id) {
+            const ans = document.getElementById(`faq-ans-${id}`);
+            const icon = document.getElementById(`faq-icon-${id}`);
+            
+            if (ans.style.maxHeight && ans.style.maxHeight !== '0px') {
+                ans.style.maxHeight = '0px';
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                ans.style.maxHeight = ans.scrollHeight + 'px';
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // --- ДАННЫЕ И ЛОГИКА СИМУЛЯТОРА ClickGUI ---
+        const simulatorData = {
+            combat: {
+                title: "Combat",
+                modules: [
+                    { 
+                        name: "KillAura", 
+                        desc: "Авто-атака ближайшей цели", 
+                        active: true,
+                        settings: [
+                            { type: "slider", name: "Range", min: 2.0, max: 6.0, step: 0.1, val: 3.8, unit: "м" },
+                            { type: "slider", name: "APS", min: 1.0, max: 20.0, step: 0.5, val: 12.0, unit: "уд/с" },
+                            { type: "checkbox", name: "Through Walls", val: false }
+                        ]
+                    },
+                    { 
+                        name: "Velocity", 
+                        desc: "Умный обход отдачи (Grim)", 
+                        active: true,
+                        settings: [
+                            { type: "mode", name: "Mode", val: "GRIM", modes: ["GRIM", "PACKET", "MICRO_JUMP"] },
+                            { type: "slider", name: "Horizontal", min: 0.0, max: 1.0, step: 0.05, val: 0.0, unit: "%" },
+                            { type: "slider", name: "Vertical", min: 0.0, max: 1.0, step: 0.05, val: 1.0, unit: "%" }
+                        ]
+                    },
+                    { 
+                        name: "Criticals", 
+                        desc: "Каждый удар наносит критический урон", 
+                        active: false,
+                        settings: [
+                            { type: "mode", name: "Mode", val: "PACKET", modes: ["PACKET", "MINI_JUMP"] }
+                        ]
+                    },
+                    { 
+                        name: "TriggerBot", 
+                        desc: "Авто-атака при наведении прицела", 
+                        active: false,
+                        settings: [
+                            { type: "slider", name: "Range", min: 2.0, max: 5.0, step: 0.1, val: 3.8, unit: "м" }
+                        ]
+                    }
+                ]
+            },
+            movement: {
+                title: "Movement",
+                modules: [
+                    {
+                        name: "Flight",
+                        desc: "Позволяет летать в воздухе",
+                        active: false,
+                        settings: [
+                            { type: "slider", name: "Speed", min: 0.1, max: 5.0, step: 0.1, val: 1.0, unit: "x" }
+                        ]
+                    },
+                    {
+                        name: "Speed",
+                        desc: "Ускоряет движение персонажа",
+                        active: true,
+                        settings: [
+                            { type: "slider", name: "Factor", min: 1.0, max: 2.5, step: 0.05, val: 1.3, unit: "x" }
+                        ]
+                    },
+                    {
+                        name: "Bhop",
+                        desc: "Автоматическая распрыжка",
+                        active: false,
+                        settings: [
+                            { type: "slider", name: "Speed Boost", min: 1.0, max: 2.0, step: 0.05, val: 1.2, unit: "x" }
+                        ]
+                    },
+                    {
+                        name: "Jesus",
+                        desc: "Хождение по воде и лаве",
+                        active: true,
+                        settings: []
+                    }
+                ]
+            },
+            visual: {
+                title: "Visual",
+                modules: [
+                    {
+                        name: "ESP",
+                        desc: "Подсветка игроков сквозь стены",
+                        active: true,
+                        settings: [
+                            { type: "mode", name: "Mode", val: "BOTH", modes: ["BOTH", "2D", "3D"] },
+                            { type: "checkbox", name: "Names", val: true },
+                            { type: "checkbox", name: "Health Bar", val: true },
+                            { type: "slider", name: "Max Distance", min: 10, max: 150, step: 5, val: 50, unit: "м" }
+                        ]
+                    },
+                    {
+                        name: "FullBright",
+                        desc: "Бесконечное зрение в темноте",
+                        active: true,
+                        settings: []
+                    },
+                    {
+                        name: "PotionHUD",
+                        desc: "Активные эффекты зелий на экране",
+                        active: true,
+                        settings: []
+                    }
+                ]
+            },
+            misc: {
+                title: "Misc",
+                modules: [
+                    {
+                        name: "Derp",
+                        desc: "Вращение головой со стороны сервера",
+                        active: false,
+                        settings: []
+                    }
+                ]
+            }
+        };
+
+        let currentActiveTab = "combat";
+
+        function buildGuiTabs() {
+            const tabsNav = document.getElementById('gui-tabs');
+            tabsNav.innerHTML = "";
+            Object.keys(simulatorData).forEach(tabId => {
+                const isActive = tabId === currentActiveTab;
+                const btn = document.createElement('button');
+                btn.id = `gui-tab-btn-${tabId}`;
+                btn.className = `w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all font-bold text-sm ${
+                    isActive ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'text-white/40 hover:bg-white/5'
+                }`;
+                btn.onclick = () => switchGuiTab(tabId);
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400 animate-pulse' : 'bg-transparent'}"></div>
+                        <span class="capitalize">${tabId}</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 opacity-55"></i>
+                `;
+                tabsNav.appendChild(btn);
+            });
+            lucide.createIcons();
+        }
+
+        function switchGuiTab(tabId) {
+            currentActiveTab = tabId;
+            buildGuiTabs();
+            document.getElementById('gui-tab-title').innerText = simulatorData[tabId].title;
+            renderGuiModules();
+        }
+
+        function renderGuiModules() {
+            const container = document.getElementById('gui-modules-container');
+            container.innerHTML = "";
+            
+            simulatorData[currentActiveTab].modules.forEach((mod, index) => {
+                const card = document.createElement('div');
+                card.className = "p-5 bg-white/[0.01] rounded-2xl border border-white/[0.03] flex flex-col gap-4 hover:border-emerald-500/20 transition-all";
+                
+                // Верхняя часть плашки
+                let head = document.createElement('div');
+                head.className = "flex justify-between items-center cursor-pointer";
+                head.onclick = () => {
+                    mod.active = !mod.active;
+                    triggerIslandNotification(mod.name, mod.active ? "Включен" : "Выключен", mod.active);
+                    renderGuiModules();
+                };
+
+                head.innerHTML = `
+                    <div>
+                        <span class="font-bold text-sm block transition-colors ${mod.active ? 'text-emerald-400' : 'text-white'}">${mod.name}</span>
+                        <span class="text-[10px] text-zinc-500 mt-0.5 block font-light">${mod.desc}</span>
+                    </div>
+                    <div class="w-8 h-4.5 bg-black/40 border border-white/5 rounded-full relative p-0.5 transition-colors ${mod.active ? 'bg-emerald-500/10 border-emerald-500/30' : ''}">
+                        <div class="absolute w-3 h-3 rounded-full transition-all top-[2.5px] ${mod.active ? 'right-1 bg-emerald-400 shadow-[0_0_8px_#10b981]' : 'left-1 bg-zinc-600'}" />
+                    </div>
+                `;
+                card.appendChild(head);
+
+                // Нижняя часть (Настройки модуля, если он активен и настройки есть)
+                if (mod.active && mod.settings && mod.settings.length > 0) {
+                    let settingsContainer = document.createElement('div');
+                    settingsContainer.className = "pt-4 border-t border-white/[0.02] space-y-4";
+                    
+                    mod.settings.forEach(setting => {
+                        let row = document.createElement('div');
+                        row.className = "space-y-1.5";
+                        
+                        if (setting.type === "slider") {
+                            row.innerHTML = `
+                                <div class="flex justify-between text-[10px] font-bold text-zinc-500">
+                                    <span>${setting.name}</span>
+                                    <span class="text-emerald-400">${setting.val} ${setting.unit}</span>
+                                </div>
+                                <input type="range" min="${setting.min}" max="${setting.max}" step="${setting.step}" value="${setting.val}" 
+                                    class="w-full accent-emerald-500 bg-zinc-800 rounded-lg appearance-none h-1 cursor-pointer"
+                                    oninput="updateSettingVal('${currentActiveTab}', ${index}, '${setting.name}', this.value)"
+                                >
+                            `;
+                        } else if (setting.type === "checkbox") {
+                            row.className = "flex justify-between items-center text-[10px] font-bold text-zinc-500 cursor-pointer";
+                            row.onclick = () => {
+                                setting.val = !setting.val;
+                                renderGuiModules();
+                            };
+                            row.innerHTML = `
+                                <span>${setting.name}</span>
+                                <div class="w-4 h-4 bg-zinc-900 border border-white/10 rounded flex items-center justify-center transition-colors ${setting.val ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : ''}">
+                                    ${setting.val ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                                </div>
+                            `;
+                        } else if (setting.type === "mode") {
+                            row.className = "flex justify-between items-center text-[10px] font-bold text-zinc-500 cursor-pointer";
+                            row.onclick = () => {
+                                let currIdx = setting.modes.indexOf(setting.val);
+                                let nextIdx = (currIdx + 1) % setting.modes.length;
+                                setting.val = setting.modes[nextIdx];
+                                renderGuiModules();
+                            };
+                            row.innerHTML = `
+                                <span>${setting.name}</span>
+                                <span class="text-emerald-400 bg-emerald-500/5 border border-emerald-500/10 px-2 py-0.5 rounded uppercase font-mono tracking-wider">${setting.val}</span>
+                            `;
+                        }
+                        
+                        settingsContainer.appendChild(row);
+                    });
+                    card.appendChild(settingsContainer);
+                }
+
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function updateSettingVal(tabId, modIdx, settingName, value) {
+            let mod = simulatorData[tabId].modules[modIdx];
+            let setting = mod.settings.find(s => s.name === settingName);
+            if (setting) {
+                setting.val = parseFloat(value).toFixed(1);
+                // Находим значение над слайдером и обновляем его в реальном времени
+                renderGuiModules();
+            }
+        }
+
+        // Рендерим стартовый таб ClickGUI
+        switchGuiTab('combat');
+
+        // --- ДИНАМИЧЕСКИЙ ISLAND И УВЕДОМЛЕНИЯ ---
+        const island = document.getElementById('hero-island');
+        const islandTitle = document.getElementById('island-title');
+        const islandDesc = document.getElementById('island-desc');
+        const islandIcon = document.getElementById('island-icon');
+        const islandTime = document.getElementById('island-time');
+
+        function triggerIslandPop() {
+            island.classList.add('scale-95');
+            setTimeout(() => {
+                island.classList.remove('scale-95');
+                island.classList.add('scale-105');
+                setTimeout(() => island.classList.remove('scale-105'), 200);
+            }, 50);
+        }
+
+        function triggerIslandNotification(title, message, isSuccess) {
+            triggerIslandPop();
+            islandTitle.innerText = title;
+            islandDesc.innerText = message;
+            islandTime.innerText = "только что";
+            if (isSuccess) {
+                islandDesc.className = "text-[10px] text-emerald-400 font-medium";
+                islandIcon.className = "w-5 h-5 text-emerald-400";
+            } else {
+                islandDesc.className = "text-[10px] text-rose-400 font-medium";
+                islandIcon.className = "w-5 h-5 text-rose-400";
+            }
+        }
+
+        // --- СИМУЛЯЦИЯ ПОТОКА ПАКЕТОВ (Live Packet Flow) ---
+        const packetFlow = document.getElementById('packet-flow');
+        const packetTemplates = [
+            { type: 'C2S', data: 'PlayerMoveC2SPacket.PositionAndOnGround [SPOOFED]', color: 'text-emerald-400/80' },
+            { type: 'C2S', data: 'KeepAliveC2SPacket [DELAYED: 14ms]', color: 'text-zinc-500' },
+            { type: 'S2C', data: 'EntityVelocityUpdateS2CPacket [VELOCITY CANCEL]', color: 'text-sky-400' },
+            { type: 'C2S', data: 'PlayerInteractEntityC2SPacket [AURA ATTACK]', color: 'text-emerald-400' },
+            { type: 'C2S', data: 'PlayerMoveC2SPacket.LookAndOnGround [SILENT_AIM]', color: 'text-teal-400' }
+        ];
+
+        setInterval(() => {
+            const temp = packetTemplates[Math.floor(Math.random() * packetTemplates.length)];
+            const el = document.createElement('p');
+            el.className = `opacity-0 translate-y-2 transition-all duration-300 truncate ${temp.color}`;
+            el.innerHTML = `<span class="text-zinc-600">[${new Date().toLocaleTimeString()}]</span> ${temp.data}`;
+            packetFlow.appendChild(el);
+            
+            setTimeout(() => {
+                el.classList.remove('opacity-0', 'translate-y-2');
+                packetFlow.scrollTop = packetFlow.scrollHeight;
+            }, 50);
+
+            if (packetFlow.children.length > 25) {
+                packetFlow.removeChild(packetFlow.children[0]);
+            }
+        }, 1100);
+
+        // --- СИМУЛЯТОР УСТАНОВКИ/ЗАГРУЗКИ ---
+        function simulateDownload() {
+            const btn = document.getElementById('download-btn');
+            const progressContainer = document.getElementById('download-progress-container');
+            const progressBar = document.getElementById('download-progress-bar');
+            const percentText = document.getElementById('download-percent');
+
+            btn.classList.add('hidden');
+            progressContainer.classList.remove('hidden');
+
+            let progress = 0;
+            let interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 12) + 3;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        progressContainer.classList.add('hidden');
+                        btn.classList.remove('hidden');
+                        btn.innerHTML = `<i data-lucide="check" class="w-5 h-5 text-emerald-400"></i> Скачано! Спасибо за выбор!`;
+                        lucide.createIcons();
+                        
+                        // Запуск фиктивного скачивания
+                        const link = document.createElement('a');
+                        link.href = '#';
+                        link.download = 'VoidClient-1.0.0.jar';
+                        link.click();
+                    }, 800);
+                }
+                progressBar.style.width = `${progress}%`;
+                percentText.innerText = `${progress}%`;
+            }, 250);
+        }
+
+        // ==========================================
+        // WEBGL REAL-TIME SHADER SANDBOX
+        // ==========================================
+        const canvas = document.getElementById("glcanvas");
+        const gl = canvas.getContext("webgl");
+
+        if (!gl) {
+            console.error("WebGL не поддерживается вашим устройством.");
+        }
+
+        // Координатный вершинный шейдер
+        const vsSource = `
+            attribute vec2 position;
+            varying vec2 vUv;
+            void main() {
+                vUv = position * 0.5 + 0.5;
+                gl_Position = vec4(position, 0.0, 1.0);
+            }
+        `;
+
+        // Твой оригинальный фрагментный шейдер жидкого стекла
+        const fsSource = `
+            precision highp float;
+            varying vec2 vUv;
+            uniform float uTime;
+            uniform vec2 uResolution;
+            
+            uniform float uDistortion;
+            uniform float uWaveDensity;
+            uniform float uBlurRadius;
+            uniform float uAberration;
+            uniform float uTimeSpeed;
+
+            // Генератор блочного ландшафта Minecraft на лету
+            vec3 getBackground(vec2 uv) {
+                // Темное глубокое небо Tahoe
+                vec3 skyColor = mix(vec3(0.04, 0.12, 0.22), vec3(0.01, 0.02, 0.05), uv.y);
+                
+                // Мягкое свечение неонового солнца в стиле Майнкрафта
+                float sun = smoothstep(0.1, 0.095, length(uv - vec2(0.8, 0.72)));
+                skyColor = mix(skyColor, vec3(0.0, 1.0, 0.64), sun * 0.45);
+                
+                // Квадратные плывущие облака
+                float cloud = step(0.44, sin(uv.x * 5.0 + uTime * 0.03) * cos(uv.y * 6.0) + 0.5);
+                skyColor = mix(skyColor, vec3(0.12, 0.18, 0.28), cloud * 0.16);
+                
+                // Холмы Minecraft
+                float terrain = step(uv.y, 0.25 + sin(uv.x * 6.0) * 0.035);
+                vec3 grassColor = mix(vec3(0.04, 0.20, 0.12), vec3(0.02, 0.12, 0.08), step(uv.y, 0.22 + sin(uv.x * 6.0) * 0.035));
+                
+                return mix(skyColor, grassColor, terrain);
+            }
+
+            // 13-tap Gaussian Blur
+            vec3 blur13(vec2 uv, vec2 resolution, vec2 direction) {
+                vec3 color = vec3(0.0);
+                vec2 off1 = direction * 1.411764705882353 / resolution;
+                vec2 off2 = direction * 3.2941176470588234 / resolution;
+                vec2 off3 = direction * 5.176470588235294 / resolution;
+
+                color += getBackground(uv) * 0.1964825501511404;
+                color += getBackground(uv + off1) * 0.2969069646728344;
+                color += getBackground(uv - off1) * 0.2969069646728344;
+                color += getBackground(uv + off2) * 0.09447039785044732;
+                color += getBackground(uv - off2) * 0.09447039785044732;
+                color += getBackground(uv + off3) * 0.010381362401148057;
+                color += getBackground(uv - off3) * 0.010381362401148057;
+                return color;
+            }
+
+            void main() {
+                vec2 uv = vUv;
+                
+                // Плавное жидкое преломление волн
+                float wave1 = sin(uv.y * uWaveDensity + uTime * uTimeSpeed) * uDistortion;
+                float wave2 = cos(uv.x * (uWaveDensity * 0.72) - uTime * uTimeSpeed) * uDistortion;
+                vec2 distortedUv = uv + vec2(wave1, wave2);
+
+                // Истинное размытие Гаусса по осям X и Y
+                vec3 blurX = blur13(distortedUv, uResolution, vec2(uBlurRadius, 0.0));
+                vec3 blurY = blur13(distortedUv, uResolution, vec2(0.0, uBlurRadius));
+                vec3 blurred = (blurX + blurY) * 0.5;
+
+                // Эффект хроматической аберрации (сдвиг каналов)
+                float r = getBackground(distortedUv + vec2(uAberration, 0.0)).r;
+                float g = getBackground(distortedUv).g;
+                float b = getBackground(distortedUv - vec2(uAberration, 0.0)).b;
+                vec3 chroma = vec3(r, g, b);
+
+                // Смешивание Размытия + Хроматики
+                vec3 glass = mix(blurred, chroma, 0.35);
+
+                // macOS/Windows 11 Акриловое мятно-голубое тонирование
+                vec3 tint = vec3(0.8, 0.95, 0.9);
+                glass = mix(glass, tint, 0.07);
+
+                // Мягкое неоновое свечение ребер
+                float edge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
+                float edgeGlow = 1.0 - smoothstep(0.0, 0.08, edge);
+                glass += edgeGlow * 0.14;
+
+                // Диагональный анимированный блик света
+                float shineLine = uv.x + uv.y;
+                float shine = smoothstep(0.0, 0.15, 0.15 - abs(shineLine - mod(uTime * 0.25, 2.0)));
+                glass += shine * 0.08;
+
+                // Тонкий цифровой шум для эффекта текстуры
+                float noise = fract(sin(dot(uv * uTime, vec2(12.9898, 78.233))) * 43758.5453);
+                glass += noise * 0.012;
+
+                gl_FragColor = vec4(glass, 1.0);
+            }
+        `;
+
+        function createShader(gl, type, source) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                console.error("Shader Error:", gl.getShaderInfoLog(shader));
+                gl.deleteShader(shader);
+                return null;
+            }
+            return shader;
+        }
+
+        const vertexShader = createShader(gl, gl.VERTEX_SHADER, vsSource);
+        const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fsSource);
+
+        const program = gl.createProgram();
+        gl.attachShader(program, vertexShader);
+        gl.attachShader(program, fragmentShader);
+        gl.linkProgram(program);
+
+        const positionAttributeLocation = gl.getAttribLocation(program, "position");
+
+        const positionBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        const positions = [
+            -1, -1,
+             1, -1,
+            -1,  1,
+            -1,  1,
+             1, -1,
+             1,  1,
+        ];
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+
+        const uTimeLocation = gl.getUniformLocation(program, "uTime");
+        const uResolutionLocation = gl.getUniformLocation(program, "uResolution");
+        const uDistortionLocation = gl.getUniformLocation(program, "uDistortion");
+        const uWaveDensityLocation = gl.getUniformLocation(program, "uWaveDensity");
+        const uBlurRadiusLocation = gl.getUniformLocation(program, "uBlurRadius");
+        const uAberrationLocation = gl.getUniformLocation(program, "uAberration");
+        const uTimeSpeedLocation = gl.getUniformLocation(program, "uTimeSpeed");
+
+        const sliderDistortion = document.getElementById("slider-distortion");
+        const sliderDensity = document.getElementById("slider-density");
+        const sliderBlur = document.getElementById("slider-blur");
+        const sliderAberration = document.getElementById("slider-aberration");
+        const sliderSpeed = document.getElementById("slider-speed");
+
+        const valDistortion = document.getElementById("val-distortion");
+        const valDensity = document.getElementById("val-density");
+        const valBlur = document.getElementById("val-blur");
+        const valAberration = document.getElementById("val-aberration");
+        const valSpeed = document.getElementById("val-speed");
+
+        let startTime = Date.now();
+        let frameCount = 0;
+        let lastFpsTime = Date.now();
+        const fpsCounter = document.getElementById('fps-counter');
+
+        function renderShader() {
+            const displayWidth = canvas.clientWidth;
+            const displayHeight = canvas.clientHeight;
+            if (canvas.width !== displayWidth || canvas.height !== displayHeight) {
+                canvas.width = displayWidth;
+                canvas.height = displayHeight;
+            }
+
+            gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+
+            gl.useProgram(program);
+
+            gl.enableVertexAttribArray(positionAttributeLocation);
+            gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+            gl.vertexAttribPointer(positionAttributeLocation, 2, gl.FLOAT, false, 0, 0);
+
+            // Обновляем текст значений на основе положения ползунков
+            valDistortion.innerText = sliderDistortion.value;
+            valDensity.innerText = parseFloat(sliderDensity.value).toFixed(1);
+            valBlur.innerText = parseFloat(sliderBlur.value).toFixed(1);
+            valAberration.innerText = parseFloat(sliderAberration.value).toFixed(4);
+            valSpeed.innerText = parseFloat(sliderSpeed.value).toFixed(1);
+
+            let time = (Date.now() - startTime) / 1000;
+            gl.uniform1f(uTimeLocation, time);
+            gl.uniform2f(uResolutionLocation, gl.canvas.width, gl.canvas.height);
+            gl.uniform1f(uDistortionLocation, parseFloat(sliderDistortion.value));
+            gl.uniform1f(uWaveDensityLocation, parseFloat(sliderDensity.value));
+            gl.uniform1f(uBlurRadiusLocation, parseFloat(sliderBlur.value));
+            gl.uniform1f(uAberrationLocation, parseFloat(sliderAberration.value));
+            gl.uniform1f(uTimeSpeedLocation, parseFloat(sliderSpeed.value));
+
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+            // Счётчик FPS
+            frameCount++;
+            let currentFpsTime = Date.now();
+            if (currentFpsTime - lastFpsTime >= 1000) {
+                fpsCounter.innerText = `${frameCount} FPS`;
+                frameCount = 0;
+                lastFpsTime = currentFpsTime;
+            }
+
+            requestAnimationFrame(renderShader);
+        }
+
+        requestAnimationFrame(renderShader);
+    </script>
+</body>
+</html>
